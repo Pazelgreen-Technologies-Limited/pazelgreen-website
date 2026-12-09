@@ -39,19 +39,35 @@ for deploy previews; previews must not run migrations against production.
 Netlify variables need appropriate scopes and a new deploy to take effect; see
 [Netlify environment variables](https://docs.netlify.com/build/environment-variables/overview/).
 
-The production build command is `pnpm build`, which explicitly runs
+The repository's [`netlify.toml`](../netlify.toml) sets the Netlify build command
+to `pnpm netlify:build`. For the production deploy context, that command runs
+`pnpm cms:migrate` first and then `pnpm build`; the build script uses
 `next build --webpack` to avoid the observed Turbopack Google-font resolver
-failure/stall. Set Netlify's build command to `pnpm build` (or the eventual reviewed
-release command that calls it). Verify Netlify's Next.js integration in
-a staging deployment; a local webpack pass does not certify the hosted build.
+failure/stall. Netlify starts a deploy from the production branch push, so the
+committed migrations are applied automatically during that build. A migration
+failure stops the build and prevents that deploy from being published.
+
+The script checks Netlify's `NETLIFY`, `CONTEXT` and hosted-build `CI` values and
+skips production migrations for local builds, Deploy Previews, branch deploys and
+Netlify Dev. Do not override Netlify's default `CI=true` build value. Keep
+`APP_ENV=production` and `PRODUCTION_DATABASE_URL` scoped to the production build
+environment. Give previews their own database and credentials; the migration gate
+does not make production credentials safe to share with a preview build. Preview
+and branch builds skip all migrations, so manage any isolated preview schema
+separately. Back up the database before the first automatic migration deploy.
+Verify the configuration and Netlify's Next.js integration in a staging deployment
+before relying on it.
 
 ## 3. Apply migrations and bootstrap the first admin
 
-Back up an existing production database before schema changes. Run
-`pnpm cms:migrate` once from a controlled release environment against the verified
-production database before serving code that needs the schema. Do not assume
-Netlify applies migrations automatically on push. The T13 migration defaults
-existing staff and pending invitations to No access; admins retain full access.
+Back up an existing production database before schema changes. The configured
+production build now runs committed migrations automatically before building and
+publishing the new application version. For a manual recovery or one-time catch-up,
+run `pnpm cms:migrate` from a controlled release environment with
+`APP_ENV=production` and the verified `PRODUCTION_DATABASE_URL`. Review each
+migration and verify it against the disposable test database before merging it.
+The T13 migration defaults existing staff and pending invitations to No access;
+admins retain full access.
 
 If no admin exists, provide `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD`
 to the controlled setup environment and run `pnpm cms:bootstrap` after migrations.

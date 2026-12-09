@@ -19,8 +19,8 @@ with a storage adapter required before choosing ephemeral hosting.
 
 Netlify handoff (2026-11-19): environment variables and a push alone are insufficient.
 Durable public/private upload storage is the first deployment blocker, followed by
-controlled Supabase migrations, explicit admin bootstrap, production SMTP,
-hosted build verification and recruitment delivery scheduling if enabled.
+automatic production-context Supabase migrations, explicit admin bootstrap,
+production SMTP, hosted build verification and recruitment delivery scheduling if enabled.
 See [Netlify deployment](../docs/netlify-deployment.md). This records prerequisites;
 T12 and R2 remain deferred and no production deployment is claimed.
 
@@ -37,7 +37,9 @@ validate the connection, and document local-file migration and later R2 cutover.
   locally verified. Live authenticated write/read passed; bucket privacy check
   failed (public REST returned 200). Complete only after user makes the bucket
   private and the live privacy check passes.
-Netlify release automation, SMTP/scheduler setup and T12 remain separate work.
+Automatic production-context migration execution is implemented in the Netlify
+build command. SMTP/scheduler setup, hosted deployment verification and T12 remain
+separate work.
 The user chose to leave the current bucket public for now and requested committing
 the implementation. Keep local storage selected; this decision defers live privacy
 acceptance and does not mark T14 or production deployment complete.
