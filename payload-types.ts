@@ -163,7 +163,11 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: number;
-  name: string;
+  name?: string | null;
+  /**
+   * Name and email shown in user pickers. Email is used when no name is provided.
+   */
+  displayName?: string | null;
   /**
    * Modify includes viewing and editing every record in a section. Staff cannot publish, delete content or manage users. Admins always have full access. Blog editors need Media access to select library images; Modify Media also permits uploads.
    */
@@ -210,7 +214,8 @@ export interface User {
 export interface Invitation {
   id: number;
   email: string;
-  name: string;
+  name?: string | null;
+  inviteeDisplay?: string | null;
   role: 'admin' | 'staff';
   /**
    * Modify includes viewing and editing every record in a section. Staff cannot publish, delete content or manage users. Admins always have full access. Blog editors need Media access to select library images; Modify Media also permits uploads.
@@ -230,6 +235,7 @@ export interface Invitation {
   expiresAt?: string | null;
   acceptedAt?: string | null;
   invitedBy?: string | null;
+  invitedByDisplay?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -241,7 +247,9 @@ export interface AuditEvent {
   id: number;
   action: string;
   subject: string;
+  subjectDisplay: string;
   actor: string;
+  actorDisplay: string;
   occurredAt: string;
   updatedAt: string;
   createdAt: string;
@@ -264,6 +272,10 @@ export interface Media {
   modifiedBy?: string | null;
   reviewedBy?: string | null;
   publishedBy?: string | null;
+  createdByDisplay?: string | null;
+  modifiedByDisplay?: string | null;
+  reviewedByDisplay?: string | null;
+  publishedByDisplay?: string | null;
   submittedAt?: string | null;
   reviewedAt?: string | null;
   publishedAt?: string | null;
@@ -323,6 +335,10 @@ export interface Category {
   modifiedBy?: string | null;
   reviewedBy?: string | null;
   publishedBy?: string | null;
+  createdByDisplay?: string | null;
+  modifiedByDisplay?: string | null;
+  reviewedByDisplay?: string | null;
+  publishedByDisplay?: string | null;
   submittedAt?: string | null;
   reviewedAt?: string | null;
   publishedAt?: string | null;
@@ -380,6 +396,10 @@ export interface Post {
   modifiedBy?: string | null;
   reviewedBy?: string | null;
   publishedBy?: string | null;
+  createdByDisplay?: string | null;
+  modifiedByDisplay?: string | null;
+  reviewedByDisplay?: string | null;
+  publishedByDisplay?: string | null;
   submittedAt?: string | null;
   reviewedAt?: string | null;
   publishedAt?: string | null;
@@ -407,6 +427,10 @@ export interface EmploymentType {
   modifiedBy?: string | null;
   reviewedBy?: string | null;
   publishedBy?: string | null;
+  createdByDisplay?: string | null;
+  modifiedByDisplay?: string | null;
+  reviewedByDisplay?: string | null;
+  publishedByDisplay?: string | null;
   submittedAt?: string | null;
   reviewedAt?: string | null;
   publishedAt?: string | null;
@@ -434,6 +458,10 @@ export interface Department {
   modifiedBy?: string | null;
   reviewedBy?: string | null;
   publishedBy?: string | null;
+  createdByDisplay?: string | null;
+  modifiedByDisplay?: string | null;
+  reviewedByDisplay?: string | null;
+  publishedByDisplay?: string | null;
   submittedAt?: string | null;
   reviewedAt?: string | null;
   publishedAt?: string | null;
@@ -461,6 +489,10 @@ export interface PositionCode {
   modifiedBy?: string | null;
   reviewedBy?: string | null;
   publishedBy?: string | null;
+  createdByDisplay?: string | null;
+  modifiedByDisplay?: string | null;
+  reviewedByDisplay?: string | null;
+  publishedByDisplay?: string | null;
   submittedAt?: string | null;
   reviewedAt?: string | null;
   publishedAt?: string | null;
@@ -528,6 +560,10 @@ export interface Job {
   modifiedBy?: string | null;
   reviewedBy?: string | null;
   publishedBy?: string | null;
+  createdByDisplay?: string | null;
+  modifiedByDisplay?: string | null;
+  reviewedByDisplay?: string | null;
+  publishedByDisplay?: string | null;
   submittedAt?: string | null;
   reviewedAt?: string | null;
   publishedAt?: string | null;
@@ -586,9 +622,11 @@ export interface HiringHistory {
   id: number;
   application: number | Application;
   actor: string;
+  actorDisplay: string;
   status: string;
   notes?: string | null;
   assignee?: string | null;
+  assigneeDisplay?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -627,6 +665,10 @@ export interface Faq {
   modifiedBy?: string | null;
   reviewedBy?: string | null;
   publishedBy?: string | null;
+  createdByDisplay?: string | null;
+  modifiedByDisplay?: string | null;
+  reviewedByDisplay?: string | null;
+  publishedByDisplay?: string | null;
   submittedAt?: string | null;
   reviewedAt?: string | null;
   publishedAt?: string | null;
@@ -659,6 +701,10 @@ export interface Announcement {
   modifiedBy?: string | null;
   reviewedBy?: string | null;
   publishedBy?: string | null;
+  createdByDisplay?: string | null;
+  modifiedByDisplay?: string | null;
+  reviewedByDisplay?: string | null;
+  publishedByDisplay?: string | null;
   submittedAt?: string | null;
   reviewedAt?: string | null;
   publishedAt?: string | null;
@@ -711,6 +757,10 @@ export interface LegalPage {
   modifiedBy?: string | null;
   reviewedBy?: string | null;
   publishedBy?: string | null;
+  createdByDisplay?: string | null;
+  modifiedByDisplay?: string | null;
+  reviewedByDisplay?: string | null;
+  publishedByDisplay?: string | null;
   submittedAt?: string | null;
   reviewedAt?: string | null;
   publishedAt?: string | null;
@@ -858,6 +908,7 @@ export interface PayloadMigration {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  displayName?: T;
   permissions?:
     | T
     | {
@@ -900,6 +951,7 @@ export interface UsersSelect<T extends boolean = true> {
 export interface InvitationsSelect<T extends boolean = true> {
   email?: T;
   name?: T;
+  inviteeDisplay?: T;
   role?: T;
   permissions?:
     | T
@@ -918,6 +970,7 @@ export interface InvitationsSelect<T extends boolean = true> {
   expiresAt?: T;
   acceptedAt?: T;
   invitedBy?: T;
+  invitedByDisplay?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -928,7 +981,9 @@ export interface InvitationsSelect<T extends boolean = true> {
 export interface AuditEventsSelect<T extends boolean = true> {
   action?: T;
   subject?: T;
+  subjectDisplay?: T;
   actor?: T;
+  actorDisplay?: T;
   occurredAt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -947,6 +1002,10 @@ export interface MediaSelect<T extends boolean = true> {
   modifiedBy?: T;
   reviewedBy?: T;
   publishedBy?: T;
+  createdByDisplay?: T;
+  modifiedByDisplay?: T;
+  reviewedByDisplay?: T;
+  publishedByDisplay?: T;
   submittedAt?: T;
   reviewedAt?: T;
   publishedAt?: T;
@@ -998,6 +1057,10 @@ export interface CategoriesSelect<T extends boolean = true> {
   modifiedBy?: T;
   reviewedBy?: T;
   publishedBy?: T;
+  createdByDisplay?: T;
+  modifiedByDisplay?: T;
+  reviewedByDisplay?: T;
+  publishedByDisplay?: T;
   submittedAt?: T;
   reviewedAt?: T;
   publishedAt?: T;
@@ -1030,6 +1093,10 @@ export interface PostsSelect<T extends boolean = true> {
   modifiedBy?: T;
   reviewedBy?: T;
   publishedBy?: T;
+  createdByDisplay?: T;
+  modifiedByDisplay?: T;
+  reviewedByDisplay?: T;
+  publishedByDisplay?: T;
   submittedAt?: T;
   reviewedAt?: T;
   publishedAt?: T;
@@ -1051,6 +1118,10 @@ export interface EmploymentTypesSelect<T extends boolean = true> {
   modifiedBy?: T;
   reviewedBy?: T;
   publishedBy?: T;
+  createdByDisplay?: T;
+  modifiedByDisplay?: T;
+  reviewedByDisplay?: T;
+  publishedByDisplay?: T;
   submittedAt?: T;
   reviewedAt?: T;
   publishedAt?: T;
@@ -1072,6 +1143,10 @@ export interface DepartmentsSelect<T extends boolean = true> {
   modifiedBy?: T;
   reviewedBy?: T;
   publishedBy?: T;
+  createdByDisplay?: T;
+  modifiedByDisplay?: T;
+  reviewedByDisplay?: T;
+  publishedByDisplay?: T;
   submittedAt?: T;
   reviewedAt?: T;
   publishedAt?: T;
@@ -1093,6 +1168,10 @@ export interface PositionCodesSelect<T extends boolean = true> {
   modifiedBy?: T;
   reviewedBy?: T;
   publishedBy?: T;
+  createdByDisplay?: T;
+  modifiedByDisplay?: T;
+  reviewedByDisplay?: T;
+  publishedByDisplay?: T;
   submittedAt?: T;
   reviewedAt?: T;
   publishedAt?: T;
@@ -1137,6 +1216,10 @@ export interface JobsSelect<T extends boolean = true> {
   modifiedBy?: T;
   reviewedBy?: T;
   publishedBy?: T;
+  createdByDisplay?: T;
+  modifiedByDisplay?: T;
+  reviewedByDisplay?: T;
+  publishedByDisplay?: T;
   submittedAt?: T;
   reviewedAt?: T;
   publishedAt?: T;
@@ -1192,9 +1275,11 @@ export interface ApplicationsSelect<T extends boolean = true> {
 export interface HiringHistorySelect<T extends boolean = true> {
   application?: T;
   actor?: T;
+  actorDisplay?: T;
   status?: T;
   notes?: T;
   assignee?: T;
+  assigneeDisplay?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1213,6 +1298,10 @@ export interface FaqsSelect<T extends boolean = true> {
   modifiedBy?: T;
   reviewedBy?: T;
   publishedBy?: T;
+  createdByDisplay?: T;
+  modifiedByDisplay?: T;
+  reviewedByDisplay?: T;
+  publishedByDisplay?: T;
   submittedAt?: T;
   reviewedAt?: T;
   publishedAt?: T;
@@ -1239,6 +1328,10 @@ export interface AnnouncementsSelect<T extends boolean = true> {
   modifiedBy?: T;
   reviewedBy?: T;
   publishedBy?: T;
+  createdByDisplay?: T;
+  modifiedByDisplay?: T;
+  reviewedByDisplay?: T;
+  publishedByDisplay?: T;
   submittedAt?: T;
   reviewedAt?: T;
   publishedAt?: T;
@@ -1267,6 +1360,10 @@ export interface LegalPagesSelect<T extends boolean = true> {
   modifiedBy?: T;
   reviewedBy?: T;
   publishedBy?: T;
+  createdByDisplay?: T;
+  modifiedByDisplay?: T;
+  reviewedByDisplay?: T;
+  publishedByDisplay?: T;
   submittedAt?: T;
   reviewedAt?: T;
   publishedAt?: T;
@@ -1363,6 +1460,10 @@ export interface CompanySetting {
   modifiedBy?: string | null;
   reviewedBy?: string | null;
   publishedBy?: string | null;
+  createdByDisplay?: string | null;
+  modifiedByDisplay?: string | null;
+  reviewedByDisplay?: string | null;
+  publishedByDisplay?: string | null;
   submittedAt?: string | null;
   reviewedAt?: string | null;
   publishedAt?: string | null;
@@ -1415,6 +1516,10 @@ export interface PageSeo {
   modifiedBy?: string | null;
   reviewedBy?: string | null;
   publishedBy?: string | null;
+  createdByDisplay?: string | null;
+  modifiedByDisplay?: string | null;
+  reviewedByDisplay?: string | null;
+  publishedByDisplay?: string | null;
   submittedAt?: string | null;
   reviewedAt?: string | null;
   publishedAt?: string | null;
@@ -1446,6 +1551,10 @@ export interface RecruitmentSetting {
   modifiedBy?: string | null;
   reviewedBy?: string | null;
   publishedBy?: string | null;
+  createdByDisplay?: string | null;
+  modifiedByDisplay?: string | null;
+  reviewedByDisplay?: string | null;
+  publishedByDisplay?: string | null;
   submittedAt?: string | null;
   reviewedAt?: string | null;
   publishedAt?: string | null;
@@ -1510,6 +1619,10 @@ export interface CompanySettingsSelect<T extends boolean = true> {
   modifiedBy?: T;
   reviewedBy?: T;
   publishedBy?: T;
+  createdByDisplay?: T;
+  modifiedByDisplay?: T;
+  reviewedByDisplay?: T;
+  publishedByDisplay?: T;
   submittedAt?: T;
   reviewedAt?: T;
   publishedAt?: T;
@@ -1571,6 +1684,10 @@ export interface PageSeoSelect<T extends boolean = true> {
   modifiedBy?: T;
   reviewedBy?: T;
   publishedBy?: T;
+  createdByDisplay?: T;
+  modifiedByDisplay?: T;
+  reviewedByDisplay?: T;
+  publishedByDisplay?: T;
   submittedAt?: T;
   reviewedAt?: T;
   publishedAt?: T;
@@ -1594,6 +1711,10 @@ export interface RecruitmentSettingsSelect<T extends boolean = true> {
   modifiedBy?: T;
   reviewedBy?: T;
   publishedBy?: T;
+  createdByDisplay?: T;
+  modifiedByDisplay?: T;
+  reviewedByDisplay?: T;
+  publishedByDisplay?: T;
   submittedAt?: T;
   reviewedAt?: T;
   publishedAt?: T;

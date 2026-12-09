@@ -5,10 +5,11 @@ import { audit } from "./audit";
 import { getEnvironment } from "../env";
 import { matchesStoredPassword } from "./password";
 import { permissionField } from "./permissions";
+import { userDisplayLabel } from "./user-label";
 
 export const Users: CollectionConfig = {
   slug: "users",
-  admin: { useAsTitle: "email", group: "Administration" },
+  admin: { useAsTitle: "displayName", group: "Administration", defaultColumns: ["displayName", "email", "role", "active"] },
   auth: {
     tokenExpiration: 7200, maxLoginAttempts: 5, lockTime: 600000,
     cookies: { sameSite: "Strict", secure: getEnvironment() === "production" },
@@ -22,7 +23,8 @@ export const Users: CollectionConfig = {
     delete: adminOnly,
   },
   fields: [
-    { name: "name", type: "text", required: true },
+    { name: "name", type: "text" },
+    { name: "displayName", type: "text", admin: { readOnly: true, description: "Name and email shown in user pickers. Email is used when no name is provided." } },
     permissionField(),
     { name: "role", type: "select", required: true, defaultValue: "staff", options: ["admin", "staff"], saveToJWT: true,
       access: { update: ({ req }) => isAdmin(req.user) } },
@@ -38,6 +40,7 @@ export const Users: CollectionConfig = {
       return user;
     }],
     beforeChange: [async ({ data, operation, originalDoc, req }) => {
+      data.displayName = userDisplayLabel({ name: data.name ?? originalDoc?.name, email: data.email ?? originalDoc?.email });
       if (operation === "create") {
         if (!req.context.bootstrapAdmin && !req.context.acceptInvitation) throw new APIError("Use an administrator invitation to create accounts.", 403);
         if (!data.password) data.password = randomBytes(48).toString("hex");

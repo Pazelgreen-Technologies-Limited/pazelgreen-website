@@ -43,8 +43,13 @@ async function verifyScratchDatabase() {
     assert.equal((await payload.db.pool.query("SELECT to_regclass('public.jobs') AS relation")).rows[0].relation, "jobs");
     assert.equal((await payload.db.pool.query("SELECT count(*)::int AS count FROM employment_types WHERE _status = 'published'")).rows[0].count, 3);
     await runLatestMigration(payload, "down");
-    assert.equal((await payload.db.pool.query("SELECT count(*)::int AS count FROM information_schema.columns WHERE table_name = 'private_files' AND column_name = 'prefix'")).rows[0].count, 0);
+    const attributionColumnsAfterDown = await payload.db.pool.query("SELECT table_name FROM information_schema.columns WHERE (table_name, column_name) IN (('users', 'display_name'), ('invitations', 'invitee_display'), ('audit_events', 'actor_display'))");
+    assert.equal(attributionColumnsAfterDown.rows.length, 0);
+    const storageColumnsAfterDown = await payload.db.pool.query("SELECT table_name FROM information_schema.columns WHERE table_name IN ('media', '_media_v', 'private_files') AND column_name IN ('prefix', 'version_prefix', '_objectkey', 'version__objectkey')");
+    assert.equal(storageColumnsAfterDown.rows.length, 6);
     await runLatestMigration(payload, "up");
+    const attributionColumnsAfterUp = await payload.db.pool.query("SELECT table_name FROM information_schema.columns WHERE (table_name, column_name) IN (('users', 'display_name'), ('invitations', 'invitee_display'), ('audit_events', 'actor_display'))");
+    assert.equal(attributionColumnsAfterUp.rows.length, 3);
     const storageColumns = await payload.db.pool.query("SELECT table_name FROM information_schema.columns WHERE table_name IN ('media', '_media_v', 'private_files') AND column_name IN ('prefix', 'version_prefix', '_objectkey', 'version__objectkey')");
     assert.equal(storageColumns.rows.length, 6);
     const permissionColumns = await payload.db.pool.query("SELECT table_name, column_default FROM information_schema.columns WHERE table_name IN ('users', 'invitations') AND column_name LIKE 'permissions_%'");

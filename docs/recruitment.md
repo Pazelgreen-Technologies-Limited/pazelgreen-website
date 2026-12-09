@@ -10,9 +10,12 @@ Updating statuses or notes requires Recruitment Modify (or admin). Staff with
 Recruitment Modify can select themselves
 in the assignment picker; admins can select active colleagues with Recruitment access. The existing
 user directory remains private to administrators.
-Hiring History retains the actor ID and each operational change immediately;
-these private actions do not require editorial approval. No status-change emails
-are sent. Deactivating staff retains historical attribution.
+Hiring History records each operational change immediately; these private actions
+do not require editorial approval. It displays the acting and assigned colleague's
+name and email when available, with email as the fallback. The underlying user IDs
+remain stored for reliable history; if an account is later removed, its saved label
+remains and later lookups use a former-user label. No status-change emails are sent.
+Deactivating staff retains historical attribution.
 
 ## Enable applications
 

@@ -4,6 +4,7 @@ import { adminOnly, isAdmin } from "./access";
 import { canAccessSection, contentSection, sectionAccess } from "./permissions";
 import { audit } from "./audit";
 import { transactionDatabase } from "./transactions";
+import { userDisplayLabel } from "./user-label";
 
 const systemFields = new Set(["id", "createdAt", "updatedAt", "_status", "reviewState", "reviewNote", "createdBy", "modifiedBy", "reviewedBy", "publishedBy", "submittedAt", "reviewedAt", "publishedAt"]);
 function contentChanged(data: Record<string, unknown>, original: Record<string, unknown>, upload: boolean) {
@@ -16,7 +17,8 @@ export const auditFields: Field[] = [
   { name: "reviewState", type: "select", defaultValue: "draft", required: true,
     options: ["draft", "in-review", "changes-requested", "published"] },
   { name: "reviewNote", type: "textarea", admin: { description: "Required when returning a draft for changes." } },
-  ...["createdBy", "modifiedBy", "reviewedBy", "publishedBy"].map((name): Field => ({ name, type: "text", admin: { readOnly: true } })),
+  ...["createdBy", "modifiedBy", "reviewedBy", "publishedBy"].map((name): Field => ({ name, type: "text", admin: { hidden: true } })),
+  ...["createdBy", "modifiedBy", "reviewedBy", "publishedBy"].map((name): Field => ({ name: `${name}Display`, label: name.replace(/([A-Z])/g, " $1").replace(/^./, value => value.toUpperCase()), type: "text", admin: { readOnly: true } })),
   ...["submittedAt", "reviewedAt", "publishedAt"].map((name): Field => ({ name, type: "date", admin: { readOnly: true } })),
 ];
 
@@ -52,10 +54,14 @@ export function applyReviewChange({ data, originalDoc, operation, req, upload = 
   const actor = String(req.user!.id);
   data.createdBy = original.createdBy ?? actor;
   data.modifiedBy = actor;
+  data.createdByDisplay = original.createdByDisplay ?? userDisplayLabel(req.user);
+  data.modifiedByDisplay = userDisplayLabel(req.user);
   data.submittedAt = data.reviewState === "in-review" && original.reviewState !== "in-review" ? now : original.submittedAt ?? null;
   data.reviewedBy = publishing || data.reviewState === "changes-requested" ? actor : original.reviewedBy ?? null;
+  data.reviewedByDisplay = publishing || data.reviewState === "changes-requested" ? userDisplayLabel(req.user) : original.reviewedByDisplay ?? null;
   data.reviewedAt = publishing || data.reviewState === "changes-requested" ? now : original.reviewedAt ?? null;
   data.publishedBy = publishing ? actor : original.publishedBy ?? null;
+  data.publishedByDisplay = publishing ? userDisplayLabel(req.user) : original.publishedByDisplay ?? null;
   data.publishedAt = publishing ? now : original.publishedAt ?? null;
   return data;
 }

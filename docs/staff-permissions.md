@@ -41,6 +41,11 @@ Assignments require an active colleague with Recruitment access. The existing
 user directory still shows staff only their own profile, so admins assign other
 colleagues.
 
+User labels in the admin use **Name (email)** when a name is available, and email
+when it is blank. User selectors use this label. Review attribution keeps the user
+ID internally and shows a name/email snapshot. If an account is later removed,
+older entries identify it as a former user with its ID for internal reference.
+
 ## Example: blog editor
 
 Set Blog to **Modify** and Media library to **View** to let someone create or edit

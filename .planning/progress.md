@@ -1,6 +1,6 @@
 # CMS implementation handoff
 
-Last updated: 2026-11-20. T11 code baseline: `a87b7ca`; T13 permissions were committed as `1ba249b` and S3 storage as `3270cd4`. The production build script update below is subsequent work.
+Last updated: 2026-12-09. T11 code baseline: `a87b7ca`; T13 permissions were committed as `1ba249b` and S3 storage as `3270cd4`. The production build script, CEO guide and readable user-attribution updates below are subsequent work.
 **T01–T11 and T13 are implemented and verified. T14 code is implemented; live bucket privacy acceptance is pending. T12 and R2 are deferred by the user.**
 
 This file is the current snapshot. Read [task.md](task.md) for agreed scope and
@@ -340,3 +340,52 @@ process-only overrides to avoid real production services; no stored configuratio
 was changed. Confirmed CI invokes `pnpm build`; 17 Markdown files, 140 local file
 targets, fences and Git whitespace checks passed. No new unit test is needed for
 a CLI flag; the build verifies the selected bundler. Changes are uncommitted.
+
+## CEO admin guide: 2026-11-23
+
+User requested a comprehensive nontechnical guide in root guide.md for later
+copying into Google Docs. Added [the CEO guide](../guide.md) with 19 sections:
+login/recovery, navigation, invitations and section permissions, draft submission
+and admin approval, every editable section, private recruitment operations,
+history/withdrawal, everyday checklists, troubleshooting and a glossary.
+Reviewed against current collection/global definitions, review hooks, access
+rules, activation screens and existing topic guides. Explicitly distinguishes
+published content from drafts, immediate operational saves from editorial review,
+internal-only FAQs, immutable references and deferred production readiness.
+No account details, credentials, private recipients or candidate data included.
+
+Changed files: guide.md and this progress record. No runtime code, schema or task
+acceptance status changed. Validation: all 19 numbered sections and required
+workflow topics checked; Markdown structure and Git whitespace checked. Application
+tests and a new live UI walkthrough were not run for this documentation-only task.
+The guide is ready for the user's editorial review/copying; before live onboarding,
+the developer still needs to confirm production readiness described above. T12/R2
+remain deferred and T14 live privacy acceptance remains pending.
+
+## Readable user attribution: 2026-12-09
+
+At the user's request, replace admin-facing numeric user identifiers with a
+readable label while retaining IDs internally. A delegated audit confirmed that
+Audit Events is admin-only; Actor stores a user ID and Subject can store
+`users:<id>`. Other exposed locations were review attribution, invitation history
+and recruitment Hiring History. User/invitation titles and application assignee
+selectors previously used email only.
+
+Added `cms/user-label.ts` with Name (email), email fallback, and former-user labels.
+Users and invitations now allow a missing name and store a computed display label;
+user selectors/list titles use that label. Invitation Invited By, review actor
+fields, Hiring History actor/assignee, and Audit Events actor/subject now show
+readable snapshots; original IDs remain hidden in admin forms and preserved in
+storage. Existing snapshot rows are backfilled from current users where possible;
+records with no remaining user account retain a former-user ID label. Added
+`20261209_154842_readable_user_attribution` migration and updated staff,
+recruitment and handbook documentation.
+
+Changed files: user/invitation/audit/workflow/recruitment CMS definitions,
+shared user-label helper, focused unit tests, Payload types, migration SQL/snapshot/index, three docs,
+task decision and this progress record. The pre-existing uncommitted
+`progress.md` change was preserved. No production database was touched. Tests were run after implementation; see validation results below. Migration must be
+applied to the intended database before deploying the code. Rollback restores the
+previous required-name rule, filling any missing names from email first.
+
+Validation on 2026-12-09: `pnpm test` passed (92 tests across 9 files), `pnpm typecheck` passed, and `pnpm lint` passed with four unused `payload`/`req` parameter warnings in the generated migration. After Docker Desktop was started, `pnpm test:integration` passed (68 passed, one skipped). `pnpm test:migrations` passed a fresh-schema/latest-migration down-and-up round trip; its assertions now verify the readable-attribution columns are removed/restored while the earlier storage schema remains intact. `pnpm test:browser` ran 42 desktop/mobile checks: 30 passed and 12 failed. The failures repeat across both viewports and include announcement creation (HTTP 500), application submission (HTTP 503), publication/API scenarios (HTTP 500 or GraphQL error), and the admin permission-editor check (expected `company: read`, remained `none`; reproduced in an isolated desktop rerun). These are not green and need follow-up investigation before relying on the full browser suite. `git diff --check` passed. No production database was touched.

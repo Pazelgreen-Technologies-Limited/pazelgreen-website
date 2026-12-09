@@ -112,6 +112,14 @@ Announcements and Home SEO remain included despite exclusion of homepage editing
   Permission changes revoke sessions; no third role or record ownership constraints.
 - [x] T13: Implement schema/migration, section access, invitations, tests and docs.
 
+User attribution display decision (2026-12-09): keep numeric user IDs for internal
+history and reliable references, but hide them in the admin. Display a person's
+name with email when available, and email when no name is provided. Snapshot actor
+and assignee labels in invitations, review history, hiring history and audit events
+so old records remain readable after profile changes or account removal. Existing
+history may use the current profile during backfill; deleted accounts with no saved
+name can only be identified as former users with their retained internal ID.
+
 ## Company details
 
 Use a global for primary phone/email/address, optional department contacts,

@@ -6,22 +6,25 @@ import { audit } from "./audit";
 import { getServerEnvironment } from "../env";
 import { transactionDatabase } from "./transactions";
 import { permissionField } from "./permissions";
+import { userDisplayLabel } from "./user-label";
 
 export const hashInvitation = (token: string) => createHash("sha256").update(token).digest("hex");
 
 export const Invitations: CollectionConfig = {
   slug: "invitations",
-  admin: { useAsTitle: "email", group: "Administration", description: "Create an invitation to email a single-use activation link. Delete an unused invitation to revoke it." },
+  admin: { useAsTitle: "inviteeDisplay", group: "Administration", defaultColumns: ["inviteeDisplay", "email", "role", "invitedByDisplay", "acceptedAt"], description: "Create an invitation to email a single-use activation link. Delete an unused invitation to revoke it." },
   access: { create: adminOnly, read: adminOnly, update: nobody, delete: adminOnly },
   fields: [
     { name: "email", type: "email", required: true },
-    { name: "name", type: "text", required: true },
+    { name: "name", type: "text" },
+    { name: "inviteeDisplay", type: "text", admin: { readOnly: true } },
     { name: "role", type: "select", required: true, defaultValue: "staff", options: ["admin", "staff"] },
     permissionField(),
     { name: "tokenHash", type: "text", unique: true, index: true, admin: { hidden: true }, access: { read: () => false } },
     { name: "expiresAt", type: "date", admin: { readOnly: true } },
     { name: "acceptedAt", type: "date", admin: { readOnly: true } },
-    { name: "invitedBy", type: "text", admin: { readOnly: true } },
+    { name: "invitedBy", type: "text", admin: { hidden: true } },
+    { name: "invitedByDisplay", type: "text", label: "Invited By", admin: { readOnly: true } },
   ],
   hooks: {
     beforeChange: [async ({ data, operation, req }) => {
@@ -31,7 +34,9 @@ export const Invitations: CollectionConfig = {
       const token = randomBytes(32).toString("hex");
       req.context.invitationToken = token;
       return { ...data, email: data.email.toLowerCase().trim(), tokenHash: hashInvitation(token), acceptedAt: null,
-        expiresAt: new Date(Date.now() + 86400000).toISOString(), invitedBy: String(req.user?.id) };
+        inviteeDisplay: userDisplayLabel({ name: data.name, email: data.email }),
+        expiresAt: new Date(Date.now() + 86400000).toISOString(), invitedBy: String(req.user?.id),
+        invitedByDisplay: userDisplayLabel(req.user) };
     }],
     afterChange: [async ({ doc, operation, req }) => {
       if (operation !== "create") return;
