@@ -164,7 +164,10 @@ Our two CMS roles are **admin** and **staff**. Staff can update their own profil
 but cannot grant themselves admin status, manage other users, or publish content.
 Admins can deactivate users; prefer this to deleting them. Role changes and
 deactivation clear sessions. The final active admin cannot be removed, deactivated,
-or demoted. Audit records preserve identifiers after a user is deleted.
+or demoted. Admin labels use a person's name and email, with email as the fallback.
+Review, hiring and audit history stores readable name/email snapshots while
+preserving internal IDs. If an account is deleted, historical labels remain; when
+no snapshot exists, the admin identifies it as a former user with its ID.
 These are Pazelgreen rules implemented in [users.ts](../cms/users.ts), not a
 universal role system supplied automatically by every Payload installation.
 

@@ -6,6 +6,7 @@ import { withGlobalReview } from "./global-review";
 import { transactionDatabase } from "./transactions";
 import { hiringStatuses } from "./recruitment-rules";
 import { relationID } from "./blog-content";
+import { formerUserLabel, userDisplayLabel } from "./user-label";
 
 export const RecruitmentSettings = withGlobalReview({
   slug: "recruitment-settings", admin: { group: "Careers", description: "Applications stay disabled until approved notice, version and retention duration are published. Obtain company/legal approval before enabling." },
@@ -78,8 +79,19 @@ export const Applications: CollectionConfig = {
     afterChange: [async ({ doc, previousDoc, operation, req }) => {
       if (req.context.deliverApplication) return;
       if (operation === "create" || ["status", "notes", "assignedTo"].some(key => JSON.stringify(doc[key]) !== JSON.stringify(previousDoc?.[key]))) {
+        const assignedID = relationID(doc.assignedTo);
+        let assigneeDisplay = "Unassigned";
+        if (assignedID) {
+          try {
+            const assignee = await req.payload.findByID({ collection: "users", id: assignedID, overrideAccess: true, depth: 0, req });
+            assigneeDisplay = userDisplayLabel(assignee);
+          } catch {
+            assigneeDisplay = formerUserLabel(assignedID);
+          }
+        }
         await req.payload.create({ collection: "hiring-history", req, overrideAccess: true, data: {
-          application: doc.id, actor: String(req.user?.id ?? "system"), status: doc.status, notes: doc.notes ?? "", assignee: String(relationID(doc.assignedTo) ?? ""),
+          application: doc.id, actor: String(req.user?.id ?? "system"), actorDisplay: req.user ? userDisplayLabel(req.user) : "System",
+          status: doc.status, notes: doc.notes ?? "", assignee: assignedID ? String(assignedID) : "", assigneeDisplay,
         } });
       }
     }],
@@ -87,11 +99,14 @@ export const Applications: CollectionConfig = {
 };
 
 export const HiringHistory: CollectionConfig = {
-  slug: "hiring-history", admin: { group: "Careers", defaultColumns: ["application", "status", "actor", "createdAt"] },
+  slug: "hiring-history", admin: { group: "Careers", defaultColumns: ["application", "status", "actorDisplay", "assigneeDisplay", "createdAt"] },
   access: { read: sectionAccess("recruitment"), create: nobody, update: nobody, delete: nobody },
   fields: [
     { name: "application", type: "relationship", relationTo: "applications", required: true, index: true },
-    { name: "actor", type: "text", required: true }, { name: "status", type: "text", required: true },
-    { name: "notes", type: "textarea" }, { name: "assignee", type: "text" },
+    { name: "actor", type: "text", required: true, admin: { hidden: true } },
+    { name: "actorDisplay", type: "text", label: "Changed By", required: true, admin: { readOnly: true } },
+    { name: "status", type: "text", required: true },
+    { name: "notes", type: "textarea" }, { name: "assignee", type: "text", admin: { hidden: true } },
+    { name: "assigneeDisplay", type: "text", label: "Assigned To", admin: { readOnly: true } },
   ],
 };
