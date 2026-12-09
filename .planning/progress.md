@@ -11,7 +11,7 @@ are preserved in [history.md](history.md); they are historical evidence only.
 
 1. Read [AGENTS.md](../AGENTS.md), task.md and this file.
 2. Inspect `git status` and the code before editing; preserve other work.
-3. T13 is complete and verified. T14 S3 storage implementation is under verification below; the live bucket privacy check requires the user to make the Supabase bucket private. Existing staff default to No access. T12/R2 remain deferred; Netlify release automation, email scheduling and hosted checks are separate work.
+3. T13 is complete and verified. T14 S3 storage implementation is under verification below; the live bucket privacy check requires the user to make the Supabase bucket private. Existing staff default to No access. Automatic Netlify production migrations are implemented; email scheduling, hosted checks, T12 and R2 remain pending/deferred.
 4. For implementation, select the supported runtime and read relevant installed
    Next.js guides. Do not rely on older Next.js conventions or a temporary runtime.
 5. Update this snapshot, task checkboxes and relevant human guides after verified
@@ -389,3 +389,28 @@ applied to the intended database before deploying the code. Rollback restores th
 previous required-name rule, filling any missing names from email first.
 
 Validation on 2026-12-09: `pnpm test` passed (92 tests across 9 files), `pnpm typecheck` passed, and `pnpm lint` passed with four unused `payload`/`req` parameter warnings in the generated migration. After Docker Desktop was started, `pnpm test:integration` passed (68 passed, one skipped). `pnpm test:migrations` passed a fresh-schema/latest-migration down-and-up round trip; its assertions now verify the readable-attribution columns are removed/restored while the earlier storage schema remains intact. `pnpm test:browser` ran 42 desktop/mobile checks: 30 passed and 12 failed. The failures repeat across both viewports and include announcement creation (HTTP 500), application submission (HTTP 503), publication/API scenarios (HTTP 500 or GraphQL error), and the admin permission-editor check (expected `company: read`, remained `none`; reproduced in an isolated desktop rerun). These are not green and need follow-up investigation before relying on the full browser suite. `git diff --check` passed. No production database was touched.
+
+## Netlify production migrations: 2026-12-09
+
+The production error log showed deployed code querying `company_settings.*_display`
+columns before migration `20261209_154842_readable_user_attribution` had been
+applied. Added a Netlify build wrapper and root `netlify.toml` so production-context
+Netlify builds apply committed Payload migrations before running the webpack build.
+The wrapper checks Netlify's `NETLIFY=true`, `CONTEXT=production` and hosted-build
+`CI=true`; local, Deploy Preview, branch and dev builds skip production migrations. It fails before
+building if the production database URL is absent or the migration command fails.
+Documented the required build-scope CMS environment and isolated preview database.
+
+Netlify uses the repository configuration (or the build command
+`pnpm netlify:build`). No production migration was executed in this task. Back up
+the database before the first automatic run, and verify the first production build
+log shows migrations completing. The migration CLI imports the full Payload config,
+so required production secret, server URL, SMTP and storage variables must be
+available in the build context as well as the production database URL.
+
+Validation: `pnpm test` passed (99 tests across 10 files), `pnpm typecheck` passed,
+`pnpm lint` passed with the four existing unused migration-argument warnings, and
+`git diff --check` passed. Ran `pnpm netlify:build` with
+`NETLIFY=true`/`CONTEXT=deploy-preview`: it skipped migration and completed the
+webpack production build. The production branch/migration path was not executed;
+no production database was touched.
