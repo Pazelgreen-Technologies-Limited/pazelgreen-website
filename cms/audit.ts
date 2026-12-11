@@ -39,7 +39,8 @@ export async function audit(req: PayloadRequest, action: string, subject: string
     collection: "audit-events", overrideAccess: true, req,
     data: {
       action, subject, subjectDisplay: readableSubject,
-      actor: String(req.user?.id ?? "system"), actorDisplay: req.user ? userDisplayLabel(req.user) : "System",
+      actor: String(req.user?.id ?? "system"),
+      actorDisplay: req.user ? `${userDisplayLabel(req.user)} (${req.user.role})` : "System",
       occurredAt: new Date().toISOString(),
     },
   });

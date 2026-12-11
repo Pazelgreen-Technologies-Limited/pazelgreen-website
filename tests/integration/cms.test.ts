@@ -300,6 +300,7 @@ describe("review, publication and private files", () => {
     const audit = await payload.find({ collection: "audit-events", user: asUser(admin), overrideAccess: false, where: { subject: { equals: `users:${removed.id}` } } });
     expect(audit.totalDocs).toBeGreaterThanOrEqual(2);
     expect(audit.docs.every((entry) => typeof entry.actor === "string")).toBe(true);
+    expect(audit.docs.find((entry) => entry.action === "user.deleted")?.actorDisplay).toContain("(admin)");
     await expect(payload.find({ collection: "audit-events", user: asUser(staff), overrideAccess: false })).rejects.toMatchObject({ status: 403 });
   });
 });

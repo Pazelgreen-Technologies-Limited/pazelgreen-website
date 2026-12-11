@@ -121,6 +121,10 @@ and assignee labels in invitations, review history, hiring history and audit eve
 so old records remain readable after profile changes or account removal. Existing
 history may use the current profile during backfill; deleted accounts with no saved
 name can only be identified as former users with their retained internal ID.
+Audit Events also snapshot the actor's `admin` or `staff` role beside the readable
+name, for example `David (admin)`. This is stored in the existing display text;
+older events retain their original actor label because their historical role was
+not recorded.
 
 ## Company details
 
