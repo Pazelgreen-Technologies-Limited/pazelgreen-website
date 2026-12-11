@@ -414,3 +414,19 @@ Validation: `pnpm test` passed (99 tests across 10 files), `pnpm typecheck` pass
 `NETLIFY=true`/`CONTEXT=deploy-preview`: it skipped migration and completed the
 webpack production build. The production branch/migration path was not executed;
 no production database was touched.
+
+## Audit actor roles: 2026-12-11
+
+The CEO requested the actor role in Audit Events. Store the role in the existing
+`actorDisplay` text alongside the readable name, such as `David (admin)`, so no
+schema migration is needed. System-generated events remain labeled `System`.
+Already recorded events keep their existing actor snapshots; their historical role
+cannot be reconstructed reliably because it was not recorded.
+
+Changed `cms/audit.ts`, the integration assertion for an admin-generated deletion
+event, and this planning record. No database schema or production data changed.
+Validation: `pnpm test` passed (99 tests); `pnpm typecheck` passed; lint passed with
+the same four existing unused-argument warnings in the attribution migration.
+The first integration attempt could not connect because Docker was stopped. After
+starting Docker Desktop, `pnpm test:integration` passed (68 passed, one skipped).
+`git diff --check` passed. No production database was touched.
